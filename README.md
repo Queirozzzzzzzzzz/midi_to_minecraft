@@ -1,33 +1,32 @@
 # world_builder
 
-Gera um mapa de Minecraft Java (26.3) em que mobs em minecarts tocam as notas de um arquivo MIDI.
+Generates a Minecraft Java (26.3) map where mobs in minecarts play the notes from a MIDI file.
 
-## Requisitos
+## Requirements
 
-- Python 3.10+
-- `pip install -r requirements.txt` (necessário apenas para `build-sounds`)
+* Python 3.10+
+* `pip install -r requirements.txt` (required only for `build-sounds`)
 
-## Comandos
+## Commands
 
-Execute a partir de `apps/world_builder`:
+Run from `apps/world_builder`:
 
-| Comando | Função |
+| Command | Function |
 | --- | --- |
-| `python -m world_builder analyze <midi>` | Resume trilhas, faixa de notas e polifonia |
-| `python -m world_builder plan <midi>` | Mostra como as notas viram carrinhos |
-| `python -m world_builder setup-pack` | Cria o datapack base no mundo |
-| `python -m world_builder build-map` | Gera as funções que constroem o mapa |
-| `python -m world_builder build-sounds` | Gera o resource pack com os sons dos animais |
-| `python -m world_builder build-datapack <midi>` | Gera os carrinhos e os sons da música |
+| `python -m world_builder analyze <midi>` | Summarizes tracks, note range, and polyphony |
+| `python -m world_builder plan <midi>` | Shows how notes turn into carts |
+| `python -m world_builder setup-pack` | Creates the base datapack in the world |
+| `python -m world_builder build-map` | Generates the functions that build the map |
+| `python -m world_builder build-sounds` | Generates the resource pack with animal sounds |
+| `python -m world_builder build-datapack <midi>` | Generates the carts and song sounds |
 
-Opções úteis: `--world`, `--origin X Y Z`, `--spacing`, `--runway`, `--extension`, `--camera-fov`,
-`--tracks`, `--seconds` (apenas `build-datapack`), `--length-ms` e `--f0 ANIMAL=HZ` (apenas `build-sounds`).
+Useful options: `--world`, `--origin X Y Z`, `--spacing`, `--runway`, `--extension`, `--camera-fov`, `--tracks`, `--seconds` (`build-datapack` only), `--length-ms`, and `--f0 ANIMAL=HZ` (`build-sounds` only).
 
-## Fluxo
+## Workflow
 
-1. `setup-pack`, `build-map`, `build-sounds` e `build-datapack <midi>`
-2. No jogo, ative o resource pack `midinotes_sounds` em Opções > Pacotes de recursos
+1. `setup-pack`, `build-map`, `build-sounds`, and `build-datapack <midi>`
+2. In-game, enable the `midinotes_sounds` resource pack under Options > Resource Packs
 3. `/reload`
-4. `/function notes:build`, `/function notes:camera` e `/function notes:start`
+4. `/function notes:build`, `/function notes:camera`, and `/function notes:start`
 
-Para limpar: `/function notes:stop` e `/function notes:clear`.
+To clean up: `/function notes:stop` and `/function notes:clear`.
