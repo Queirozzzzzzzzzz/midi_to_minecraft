@@ -17,6 +17,10 @@ COMMAND_BLOCK = "minecraft:command_block"
 STRUCTURE_FUNCTION = "notes:build_structure"
 LOAD_CHECK_STEP = 16  # uma checagem por fileira de chunks
 RETRY_TICKS = 10
+CAMERA_STORAGE = "notes:camera"
+STATE_OBJECTIVE = "notes.state"
+RESUME_FLAG = "#resume"
+AUTOSTART_RETRY_TICKS = 10
 
 
 def _fill(start: tuple[int, int, int], end: tuple[int, int, int], block: str) -> str:
@@ -113,7 +117,67 @@ def build_structure_commands(layout: Layout) -> list[str]:
 
 
 def camera_commands(layout: Layout) -> list[str]:
-    """Teleporta quem executar para o ponto de gravação, olhando o portão a 45 graus."""
+    """Vai para a câmera salva por camera_save; sem ela, para a posição padrão."""
     x, y, z = layout.camera_position
     tx, ty, tz = layout.camera_target
-    return [f"tp @s {x:g} {y} {z} facing {tx:g} {ty} {tz}"]
+    return [
+        f"execute if data storage {CAMERA_STORAGE} yaw run return run function notes:camera_go with storage {CAMERA_STORAGE}",
+        f"tp @s {x:.2f} {y:.2f} {z:.2f} facing {tx:.2f} {ty:.2f} {tz:.2f}",
+    ]
+
+
+def camera_go_commands() -> list[str]:
+    return ["$tp @s $(x) $(y) $(z) $(yaw) $(pitch)"]
+
+
+def camera_save_commands() -> list[str]:
+    """Guarda a posição e a direção do jogador como câmera."""
+    store = f"execute store result storage {CAMERA_STORAGE}"
+    return [
+        f"{store} x double 0.001 run data get entity @s Pos[0] 1000",
+        f"{store} y double 0.001 run data get entity @s Pos[1] 1000",
+        f"{store} z double 0.001 run data get entity @s Pos[2] 1000",
+        f"{store} yaw float 0.001 run data get entity @s Rotation[0] 1000",
+        f"{store} pitch float 0.001 run data get entity @s Rotation[1] 1000",
+        'tellraw @s {"text":"[midinotes] câmera salva","color":"green"}',
+    ]
+
+
+def camera_reset_commands() -> list[str]:
+    return [
+        f"data modify storage {CAMERA_STORAGE} set value {{}}",
+        'tellraw @s {"text":"[midinotes] câmera padrão restaurada","color":"yellow"}',
+    ]
+
+
+def all_commands() -> list[str]:
+    """Para tudo, apaga o mapa e recarrega; o resume continua depois do reload."""
+    return [
+        "function notes:stop",
+        "function notes:clear",
+        f"scoreboard objectives add {STATE_OBJECTIVE} dummy",
+        f"scoreboard players set {RESUME_FLAG} {STATE_OBJECTIVE} 1",
+        'tellraw @a {"text":"[midinotes] recarregando...","color":"yellow"}',
+        "reload",
+    ]
+
+
+def resume_commands() -> list[str]:
+    """Roda a cada reload; só age quando notes:all deixou o aviso."""
+    return [
+        f"scoreboard objectives add {STATE_OBJECTIVE} dummy",
+        f"execute unless score {RESUME_FLAG} {STATE_OBJECTIVE} matches 1 run return 0",
+        f"scoreboard players set {RESUME_FLAG} {STATE_OBJECTIVE} 0",
+        "function notes:build",
+        f"schedule function notes:autostart {AUTOSTART_RETRY_TICKS}t",
+    ]
+
+
+def autostart_commands(layout: Layout) -> list[str]:
+    """Inicia a música quando o mapa está pronto (o último command block já existe)."""
+    x, y, z = layout.lane_x(LANE_COUNT - 1), layout.origin_y + layout.gate_height, layout.origin_z
+    retry = f"schedule function notes:autostart {AUTOSTART_RETRY_TICKS}t"
+    return [
+        f"execute unless block {x} {y} {z} {COMMAND_BLOCK} run return run {retry}",
+        "function notes:start",
+    ]

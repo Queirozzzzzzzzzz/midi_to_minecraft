@@ -21,12 +21,15 @@ STEP_BUTTONS = (
     ("Gerar música", ("build-datapack",)),
 )
 GAME_COMMANDS = (
+    ("/function notes:all", "Para, limpa, recarrega, constrói e inicia"),
+    ("/function notes:camera", "Vai para a câmera"),
+    ("/function notes:camera_save", "Salva sua posição como câmera"),
     ("/reload", "Recarrega o datapack"),
     ("/function notes:build", "Constrói o mapa"),
-    ("/function notes:camera", "Vai para a posição de gravação"),
     ("/function notes:start", "Inicia a música"),
     ("/function notes:stop", "Para e remove os carrinhos"),
     ("/function notes:clear", "Desfaz o mapa"),
+    ("/function notes:camera_reset", "Volta à câmera padrão"),
 )
 
 
@@ -121,7 +124,7 @@ class App(tk.Tk):
         labeled = (
             ("Origem X", "origin_x"), ("Y", "origin_y"), ("Z", "origin_z"),
             ("Espaçamento", "spacing"), ("Trilho (blocos)", "runway"),
-            ("Extensão", "extension"), ("FOV câmera", "camera_fov"), ("Nota (ms)", "length_ms"),
+            ("Extensão", "extension"), ("Nota (ms)", "length_ms"),
         )
         for index, (label, key) in enumerate(labeled):
             row, column = divmod(index, 4)

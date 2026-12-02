@@ -71,7 +71,10 @@ def main() -> None:
 
     write(
         pack / "data/minecraft/tags/function/load.json",
-        json.dumps({"values": [f"{NAMESPACE}:load"]}, indent=2) + "\n",
+        json.dumps(
+            {"values": [f"{NAMESPACE}:load", {"id": f"{NAMESPACE}:resume", "required": False}]},
+            indent=2,
+        ) + "\n",
         pack,
     )
     write(

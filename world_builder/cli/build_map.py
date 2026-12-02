@@ -10,10 +10,16 @@ from world_builder.cli.common import (
     resolve_world,
 )
 from world_builder.minecraft.map_commands import (
+    all_commands,
+    autostart_commands,
     build_commands,
     build_structure_commands,
     camera_commands,
+    camera_go_commands,
+    camera_reset_commands,
+    camera_save_commands,
     clear_commands,
+    resume_commands,
 )
 
 
@@ -44,6 +50,12 @@ def main() -> None:
         "build_structure": build_structure_commands(layout),
         "clear": clear_commands(layout),
         "camera": camera_commands(layout),
+        "camera_go": camera_go_commands(),
+        "camera_save": camera_save_commands(),
+        "camera_reset": camera_reset_commands(),
+        "all": all_commands(),
+        "resume": resume_commands(),
+        "autostart": autostart_commands(layout),
     }
 
     directory = function_dir(world)

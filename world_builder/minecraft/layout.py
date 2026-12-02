@@ -1,6 +1,5 @@
 """Geometria do mapa: posição das pistas, portões dos command blocks e câmera."""
 
-import math
 from dataclasses import dataclass
 
 from world_builder.settings import LANE_COUNT
@@ -9,11 +8,10 @@ from world_builder.settings import LANE_COUNT
 CART_SPEED_BLOCKS_PER_TICK = 0.4  # velocidade máxima do minecart em powered rail
 AREA_MARGIN = 2  # folga horizontal (blocos) ao redor da área construída
 MAX_FILL_BLOCKS = 32_768  # limite padrão do /fill
-CAMERA_PITCH_DEGREES = 45
-CAMERA_FOV_DEGREES = 43  # FOV horizontal aproximado de um vídeo 9:16 com FOV 70
-CAMERA_MARGIN = 1.15  # folga para enquadrar as pistas
-CAMERA_ASPECT_RATIO = 16 / 9  # altura / largura do vídeo 9:16
-CAMERA_FRONT_MARGIN = 2  # blocos antes dos command blocks que ainda aparecem na tela
+CAMERA_OFFSET_X = 3  # blocos à direita do centro das pistas
+CAMERA_HEIGHT = 5  # altura dos pés acima do trilho
+CAMERA_BACK = 11  # blocos atrás da linha dos command blocks
+CAMERA_TARGET_HEIGHT = 3.5  # altura (acima do trilho) do ponto olhado, no centro do portão
 TAIL_RUNOFF_BLOCKS = 32  # trilho extra depois do ponto onde os carrinhos são removidos
 
 
@@ -33,7 +31,6 @@ class Layout:
     tail_length: int = 120  # distância percorrida depois dos command blocks
     gate_height: int = 6  # altura do command block acima do trilho
     visual_extension: int = 192  # trilho extra (só visual) além do spawn e do fim
-    camera_fov: float = CAMERA_FOV_DEGREES  # FOV horizontal usado no enquadramento
 
     def lane_x(self, lane: int) -> int:
         return self.origin_x + lane * self.lane_spacing
@@ -70,36 +67,13 @@ class Layout:
         return self.spawn_z + self.visual_extension
 
     @property
-    def camera_vertical_fov(self) -> float:
-        half = math.atan(math.tan(math.radians(self.camera_fov / 2)) * CAMERA_ASPECT_RATIO)
-        return math.degrees(2 * half)
+    def camera_position(self) -> tuple[float, float, float]:
+        """Ponto de gravação padrão: à direita do centro, atrás do portão, olhando as pistas."""
+        return self.center_x + CAMERA_OFFSET_X, self.origin_y + CAMERA_HEIGHT, self.origin_z - CAMERA_BACK
 
     @property
-    def camera_bottom_angle(self) -> float:
-        """Ângulo (radianos, abaixo da horizontal) do raio que passa pela borda inferior da tela."""
-        return math.radians(CAMERA_PITCH_DEGREES + self.camera_vertical_fov / 2)
-
-    @property
-    def camera_height(self) -> int:
-        """Altura mínima em que a borda inferior da tela ainda mostra todas as pistas."""
-        half_vertical = math.radians(self.camera_vertical_fov / 2)
-        half_horizontal = math.radians(self.camera_fov / 2)
-        width = (self.last_lane_x - self.first_lane_x + 3) * CAMERA_MARGIN  # pistas + 2 pilares
-        per_height = 2 * math.cos(half_vertical) * math.tan(half_horizontal) / math.sin(self.camera_bottom_angle)
-        return math.ceil(width / per_height)
-
-    @property
-    def camera_position(self) -> tuple[float, int, int]:
-        """A borda inferior da tela fica CAMERA_FRONT_MARGIN blocos antes dos command blocks."""
-        reach = self.camera_height / math.tan(self.camera_bottom_angle)
-        z = self.origin_z - CAMERA_FRONT_MARGIN - round(reach)
-        return self.center_x, self.origin_y + self.camera_height, z
-
-    @property
-    def camera_target(self) -> tuple[float, int, int]:
-        x, _, z = self.camera_position
-        forward = self.camera_height / math.tan(math.radians(CAMERA_PITCH_DEGREES))
-        return x, self.origin_y, z + round(forward)
+    def camera_target(self) -> tuple[float, float, float]:
+        return self.center_x, self.origin_y + CAMERA_TARGET_HEIGHT, self.origin_z
 
     @property
     def lead_ticks(self) -> int:

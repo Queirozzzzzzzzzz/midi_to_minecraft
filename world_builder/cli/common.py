@@ -34,8 +34,6 @@ def add_layout_arguments(parser: argparse.ArgumentParser) -> None:
                         help="distância do spawn até os portões")
     parser.add_argument("--extension", type=int, default=defaults.visual_extension,
                         help="trilho extra só visual, além do spawn e do fim")
-    parser.add_argument("--camera-fov", type=float, default=defaults.camera_fov,
-                        help="FOV horizontal usado para enquadrar as pistas (graus)")
 
 
 def layout_from_args(args: argparse.Namespace) -> Layout:
@@ -44,7 +42,6 @@ def layout_from_args(args: argparse.Namespace) -> Layout:
         lane_spacing=args.spacing,
         runway_length=args.runway,
         visual_extension=args.extension,
-        camera_fov=args.camera_fov,
     )
 
 

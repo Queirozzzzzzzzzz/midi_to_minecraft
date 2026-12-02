@@ -23,12 +23,11 @@ class Form:
     spacing: str = str(DEFAULT_LAYOUT.lane_spacing)
     runway: str = str(DEFAULT_LAYOUT.runway_length)
     extension: str = str(DEFAULT_LAYOUT.visual_extension)
-    camera_fov: str = str(DEFAULT_LAYOUT.camera_fov)
     length_ms: str = DEFAULT_LENGTH_MS
 
 
 INTEGER_FIELDS = ("origin_x", "origin_y", "origin_z", "spacing", "runway", "extension")
-NUMBER_FIELDS = ("camera_fov", "length_ms")
+NUMBER_FIELDS = ("length_ms",)
 OPTIONAL_NUMBER_FIELDS = ("seconds",)
 
 
@@ -90,7 +89,6 @@ def _layout_args(form: Form) -> list[str]:
         "--spacing", form.spacing.strip(),
         "--runway", form.runway.strip(),
         "--extension", form.extension.strip(),
-        "--camera-fov", form.camera_fov.strip(),
     ]
 
 
