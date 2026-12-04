@@ -21,6 +21,7 @@ CAMERA_STORAGE = "notes:camera"
 STATE_OBJECTIVE = "notes.state"
 RESUME_FLAG = "#resume"
 AUTOSTART_RETRY_TICKS = 10
+RUNNER_TAG = "notes_runner"
 
 
 def _fill(start: tuple[int, int, int], end: tuple[int, int, int], block: str) -> str:
@@ -139,7 +140,10 @@ def camera_save_commands() -> list[str]:
         f"{store} z double 0.001 run data get entity @s Pos[2] 1000",
         f"{store} yaw float 0.001 run data get entity @s Rotation[0] 1000",
         f"{store} pitch float 0.001 run data get entity @s Rotation[1] 1000",
-        'tellraw @s {"text":"[midinotes] câmera salva","color":"green"}',
+        'tellraw @s [{"text":"[midinotes] câmera salva: ","color":"green"},'
+        f'{{"nbt":"x","storage":"{CAMERA_STORAGE}"}},{{"text":" "}},'
+        f'{{"nbt":"y","storage":"{CAMERA_STORAGE}"}},{{"text":" "}},'
+        f'{{"nbt":"z","storage":"{CAMERA_STORAGE}"}}]',
     ]
 
 
@@ -157,6 +161,7 @@ def all_commands() -> list[str]:
         "function notes:clear",
         f"scoreboard objectives add {STATE_OBJECTIVE} dummy",
         f"scoreboard players set {RESUME_FLAG} {STATE_OBJECTIVE} 1",
+        f"tag @s add {RUNNER_TAG}",
         'tellraw @a {"text":"[midinotes] recarregando...","color":"yellow"}',
         "reload",
     ]
@@ -179,5 +184,7 @@ def autostart_commands(layout: Layout) -> list[str]:
     retry = f"schedule function notes:autostart {AUTOSTART_RETRY_TICKS}t"
     return [
         f"execute unless block {x} {y} {z} {COMMAND_BLOCK} run return run {retry}",
+        f"execute as @a[tag={RUNNER_TAG}] run function notes:camera",
+        f"tag @a remove {RUNNER_TAG}",
         "function notes:start",
     ]
